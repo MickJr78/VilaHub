@@ -2,7 +2,7 @@
 
 ## Princípio
 
-A arquitetura deve evoluir em módulos com limites claros de domínio. Não escolher framework, banco de dados ou provedor de infraestrutura antes de registrar requisitos não funcionais, capacidade da equipe, orçamento, integrações e estratégia de operação.
+A arquitetura deve evoluir em módulos com limites claros de domínio. Decisão registrada: Supabase + PostgreSQL como infraestrutura inicial do MVP, com autenticação gerenciada e políticas RLS. As regras de negócio e os identificadores do VilaHub permanecem sob controle da aplicação, evitando dependência conceitual do fornecedor.
 
 ## Domínios candidatos
 
@@ -29,6 +29,16 @@ A arquitetura deve evoluir em módulos com limites claros de domínio. Não esco
 9. Projetar filas, retentativas e consistência para processos assíncronos desde o início, sem antecipar complexidade desnecessária.
 10. Manter segredos fora do repositório e fornecer arquivos de exemplo sem credenciais reais.
 
+## Infraestrutura inicial aprovada
+
+- **Banco:** PostgreSQL gerenciado pelo Supabase.
+- **Autenticação:** Supabase Auth; o identificador virtual do VilaHub é independente do ID de autenticação.
+- **Acesso web:** `@supabase/supabase-js` no frontend usando apenas URL do projeto e chave publishable.
+- **Segurança:** RLS habilitada em todas as tabelas expostas; permissões mínimas e políticas explícitas.
+- **Evolução:** migrações SQL versionadas em `supabase/migrations/`; nunca aplicar mudanças estruturais manualmente sem registrar migração.
+- **Segredos:** chaves secret/service-role e credenciais administrativas somente em ambiente servidor/gerenciador de segredos. Nunca no bundle web ou Git.
+- **Ambientes:** desenvolvimento local, homologação e produção separados. Nenhum projeto remoto será alterado até confirmar o projeto e seu ambiente.
+
 ## Estratégia de implementação
 
 Começar com um monólito modular bem delimitado, salvo evidência concreta de que serviços separados são necessários. Definir contratos internos e limites de domínio para permitir extração futura sem impor a complexidade operacional de microserviços cedo demais.
@@ -45,4 +55,4 @@ Começar com um monólito modular bem delimitado, salvo evidência concreta de q
 
 ## Decisões pendentes
 
-A stack será definida após avaliar requisitos de produto, experiência web/mobile, equipe, custos, escalabilidade, integrações, requisitos de privacidade e operação. Nenhuma tecnologia específica está aprovada por este documento.
+A escolha de infraestrutura inicial está aprovada conforme a seção acima. Permanecem pendentes hospedagem do frontend, configuração dos ambientes Supabase, políticas finais de autenticação, critérios de ativação territorial e avaliação de custos.
