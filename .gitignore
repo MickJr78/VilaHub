@@ -7,3 +7,7 @@ dist
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
