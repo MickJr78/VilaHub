@@ -17,6 +17,8 @@ O VilaHub é uma plataforma para criação, organização e desenvolvimento de c
 
 ```bash
 npm install
+cp .env.example .env.local
+# Preencha VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no .env.local
 npm run dev
 ```
 
@@ -56,6 +58,7 @@ npm run preview
 - `docs/PRODUCT_SPEC.md` — especificação inicial do produto.
 - `docs/MVP_SCOPE.md` — escopo, critérios de aceite e sequência do MVP.
 - `docs/SECURITY_BASELINE.md` — requisitos iniciais de segurança e privacidade.
+- `supabase/migrations/` — esquema inicial versionado do PostgreSQL.
 - `docs/ARCHITECTURE.md` — diretrizes de arquitetura.
 - `docs/DECISIONS/` — decisões técnicas registradas.
 
