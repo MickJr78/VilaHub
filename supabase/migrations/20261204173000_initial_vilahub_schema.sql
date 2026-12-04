@@ -1,8 +1,6 @@
 -- VilaHub foundation: territorial directory, virtual profiles and interest registrations.
 -- All exposed tables use RLS. Administrative writes will be added through trusted server-side workflows.
 
-create extension if not exists pgcrypto with schema extensions;
-
 create type public.municipality_status as enum ('directory', 'preparation', 'active');
 
 create table public.municipalities (
@@ -77,6 +75,7 @@ create policy "Members can read their own profile"
   using ((select auth.uid()) = user_id);
 
 revoke insert, update, delete on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
 grant update (display_name) on public.profiles to authenticated;
 create policy "Members can update their own display name"
   on public.profiles for update
@@ -104,6 +103,8 @@ create policy "Members can register interest in inactive municipalities"
   );
 
 revoke update, delete on public.municipality_interests from anon, authenticated;
+grant select, insert on public.municipality_interests to authenticated;
 
 -- No client policy permits creating or changing municipality records.
 revoke insert, update, delete on public.municipalities from anon, authenticated;
+grant select on public.municipalities to anon, authenticated;
