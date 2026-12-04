@@ -54,6 +54,8 @@ npm run preview
 ## Documentação
 
 - `docs/PRODUCT_SPEC.md` — especificação inicial do produto.
+- `docs/MVP_SCOPE.md` — escopo, critérios de aceite e sequência do MVP.
+- `docs/SECURITY_BASELINE.md` — requisitos iniciais de segurança e privacidade.
 - `docs/ARCHITECTURE.md` — diretrizes de arquitetura.
 - `docs/DECISIONS/` — decisões técnicas registradas.
 
