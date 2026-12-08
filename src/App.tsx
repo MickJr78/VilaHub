@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -8,43 +8,46 @@ import {
   MapPin,
   Menu,
   Network,
-  Search,
   ShieldCheck,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
-import { municipalities, statusLabels, type MunicipalityStatus } from "./data/municipalities";
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { ConfirmationPage } from "./pages/ConfirmationPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { MunicipalityDirectory } from "./components/MunicipalityDirectory";
+import { InterestModal } from "./components/InterestModal";
+import "./styles.css";
 
-const statusClass: Record<MunicipalityStatus, string> = {
-  pilot: "status status-pilot",
-  preparation: "status status-preparation",
-  directory: "status status-directory",
-};
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="loading-screen">Carregando...</div>;
+  return user ? <>{children}</> : <Navigate to="/login" replace />;
+}
 
-function App() {
-  const [query, setQuery] = useState("");
+function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="loading-screen">Carregando...</div>;
+  return !user ? <>{children}</> : <Navigate to="/perfil" replace />;
+}
+
+function Layout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const filteredMunicipalities = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("pt-BR");
-    if (!normalized) return municipalities;
-    return municipalities.filter((municipality) =>
-      `${municipality.name} ${municipality.state} ${municipality.region}`
-        .toLocaleLowerCase("pt-BR")
-        .includes(normalized),
-    );
-  }, [query]);
-
+  const { user, signOut } = useAuth();
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <main>
+    <>
       <header className="site-header">
-        <a className="brand" href="#inicio" aria-label="VilaHub, início" onClick={closeMenu}>
+        <Link className="brand" to="/" aria-label="VilaHub, início" onClick={closeMenu}>
           <span className="brand-mark"><Network size={22} strokeWidth={2.4} /></span>
           <span>Vila<span className="brand-accent">Hub</span></span>
-        </a>
+        </Link>
 
         <button
           className="mobile-menu-button"
@@ -57,13 +60,38 @@ function App() {
         </button>
 
         <nav className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Navegação principal">
-          <a href="#conceito" onClick={closeMenu}>O projeto</a>
-          <a href="#rede" onClick={closeMenu}>Rede nacional</a>
-          <a href="#principios" onClick={closeMenu}>Princípios</a>
-          <a className="nav-cta" href="#rede" onClick={closeMenu}>Explorar municípios <ArrowRight size={16} /></a>
+          <Link to="/municipios" onClick={closeMenu}>Municípios</Link>
+          {user ? (
+            <>
+              <Link to="/perfil" onClick={closeMenu}>Perfil</Link>
+              <button className="nav-cta" onClick={async () => { await signOut(); closeMenu(); }}>
+                Sair <ArrowRight size={16} />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" onClick={closeMenu} className="button button-quiet">Entrar</Link>
+              <Link to="/cadastro" onClick={closeMenu} className="nav-cta">Criar conta <ArrowRight size={16} /></Link>
+            </>
+          )}
         </nav>
       </header>
 
+      <main id="main-content">{children}</main>
+
+      <footer className="site-footer">
+        <Link className="brand footer-brand" to="/"><span className="brand-mark"><Network size={20} /></span><span>Vila<span className="brand-accent">Hub</span></span></Link>
+        <p>Comunidades mais fortes começam com conexões melhores.</p>
+        <span className="footer-meta">PROJETO EM DESENVOLVIMENTO · 2026</span>
+      </footer>
+    </>
+  );
+}
+
+function HomePage() {
+
+  return (
+    <>
       <section className="hero" id="inicio">
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-content">
@@ -74,8 +102,8 @@ function App() {
             de desenvolvimento em cada município do Brasil.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#rede">Conheça a rede <ArrowRight size={18} /></a>
-            <a className="button button-quiet" href="#conceito">Entenda o VilaHub <ArrowDownRight size={18} /></a>
+            <Link className="button button-primary" to="/municipios">Conheça a rede <ArrowRight size={18} /></Link>
+            <Link className="button button-quiet" to="/sobre">Entenda o VilaHub <ArrowDownRight size={18} /></Link>
           </div>
           <div className="hero-note"><ShieldCheck size={16} /> Comunidade, transparência e participação desde a base.</div>
         </div>
@@ -94,7 +122,7 @@ function App() {
         <div className="hero-bottom-line"><span>01 / UMA REDE NACIONAL</span><span>FEITA DE PESSOAS, NÃO DE FRONTEIRAS</span></div>
       </section>
 
-      <section className="intro-section section-wrap" id="conceito">
+      <section className="intro-section section-wrap" id="sobre">
         <div className="section-kicker">01 — A IDEIA</div>
         <div className="intro-grid">
           <h2>Uma comunidade digital para cada município.</h2>
@@ -129,50 +157,6 @@ function App() {
         </div>
       </section>
 
-      <section className="network-section" id="rede">
-        <div className="section-wrap">
-          <div className="network-heading">
-            <div>
-              <div className="section-kicker">02 — REDE TERRITORIAL</div>
-              <h2>O Brasil inteiro no horizonte.</h2>
-              <p>Explore uma amostra ilustrativa do diretório. Os estados exibidos aqui não representam dados operacionais.</p>
-            </div>
-            <div className="network-count"><strong>5.500+</strong><span>municípios no Brasil*</span></div>
-          </div>
-
-          <label className="search-box">
-            <Search size={19} />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Busque um município ou estado..."
-              aria-label="Buscar município ou estado"
-            />
-            <span>BUSCAR</span>
-          </label>
-
-          <div className="municipality-grid" aria-live="polite">
-            {filteredMunicipalities.map((municipality) => (
-              <article className="municipality-card" key={municipality.name}>
-                <div className="municipality-top">
-                  <span className="municipality-pin"><MapPin size={17} /></span>
-                  <span className={statusClass[municipality.status]}>{statusLabels[municipality.status]}</span>
-                </div>
-                <h3>{municipality.name}</h3>
-                <span className="municipality-region">{municipality.state} · {municipality.region}</span>
-                <p>{municipality.description}</p>
-                <span className="card-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
-              </article>
-            ))}
-            {filteredMunicipalities.length === 0 && (
-              <div className="empty-state">Nenhum município encontrado nessa amostra. Tente outro nome.</div>
-            )}
-          </div>
-          <p className="data-note">* Número aproximado usado como referência de apresentação. A lista acima é apenas demonstrativa e não representa o cadastro oficial de municípios nem o status real de ativação.</p>
-        </div>
-      </section>
-
       <section className="principles-section section-wrap" id="principios">
         <div className="section-kicker">03 — O QUE NÃO MUDA</div>
         <div className="principles-layout">
@@ -188,18 +172,37 @@ function App() {
           </div>
         </div>
       </section>
-
-      <footer className="site-footer">
-        <a className="brand footer-brand" href="#inicio"><span className="brand-mark"><Network size={20} /></span><span>Vila<span className="brand-accent">Hub</span></span></a>
-        <p>Comunidades mais fortes começam com conexões melhores.</p>
-        <span className="footer-meta">PROJETO EM DESENVOLVIMENTO · 2026</span>
-      </footer>
-    </main>
+    </>
   );
 }
 
-function ArrowUpRightIcon() {
-  return <ArrowRight size={17} />;
+function AppRoutes() {
+  const [interestMunicipality, setInterestMunicipality] = useState<{ id: string; name: string } | null>(null);
+
+  return (
+    <>
+      <Routes>
+      <Route path="/" element={<Layout><HomePage /></Layout>} />
+      <Route path="/sobre" element={<Layout><HomePage /></Layout>} />
+      <Route path="/municipios" element={<Layout><MunicipalityDirectory onRegisterInterest={setInterestMunicipality} /></Layout>} />
+      <Route path="/login" element={<Layout><PublicOnlyRoute><LoginPage /></PublicOnlyRoute></Layout>} />
+      <Route path="/cadastro" element={<Layout><PublicOnlyRoute><RegisterPage /></PublicOnlyRoute></Layout>} />
+      <Route path="/recuperar-senha" element={<Layout><PublicOnlyRoute><ResetPasswordPage /></PublicOnlyRoute></Layout>} />
+      <Route path="/confirmacao" element={<Layout><PublicOnlyRoute><ConfirmationPage /></PublicOnlyRoute></Layout>} />
+      <Route path="/perfil" element={<Layout><ProtectedRoute><ProfilePage /></ProtectedRoute></Layout>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <InterestModal municipality={interestMunicipality} onClose={() => setInterestMunicipality(null)} />
+    </>
+  );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
