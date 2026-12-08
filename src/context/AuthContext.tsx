@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase || !user) return { error: new Error('Não autenticado') };
     const { error } = await supabase
       .from('profiles')
-      .update({ display_name: displayName, updated_at: new Date().toISOString() })
+      .update({ display_name: displayName })
       .eq('user_id', user.id);
     if (!error) {
       setProfile(prev => prev ? { ...prev, display_name: displayName } : null);
