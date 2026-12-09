@@ -17,7 +17,7 @@ export interface MunicipalityInterest {
 }
 
 export const statusLabels: Record<Municipality['status'], string> = {
-  active: 'Ativo',
+  active: 'Ativa',
   preparation: 'Em preparação',
   directory: 'No diretório',
 };

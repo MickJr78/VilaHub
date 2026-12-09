@@ -27,8 +27,8 @@ export function MunicipalityDirectory({ onRegisterInterest }: MunicipalityDirect
   }, [allMunicipalities, searchResults, query, activeTab]);
 
   const tabs = [
-    { key: 'all', label: 'Todos', count: allMunicipalities?.length || 0 },
-    { key: 'active', label: 'Ativos', count: allMunicipalities?.filter(m => m.status === 'active').length || 0 },
+    { key: 'all', label: 'Todas', count: allMunicipalities?.length || 0 },
+    { key: 'active', label: 'Ativas', count: allMunicipalities?.filter(m => m.status === 'active').length || 0 },
     { key: 'preparation', label: 'Em preparação', count: allMunicipalities?.filter(m => m.status === 'preparation').length || 0 },
     { key: 'directory', label: 'No diretório', count: allMunicipalities?.filter(m => m.status === 'directory').length || 0 },
   ];
@@ -72,7 +72,7 @@ export function MunicipalityDirectory({ onRegisterInterest }: MunicipalityDirect
           <div>
             <div className="section-kicker">02 — REDE TERRITORIAL</div>
             <h2>O Brasil inteiro no horizonte.</h2>
-            <p>Explore o diretório de municípios. Comunidades ativas permitem participação completa.</p>
+            <p>Explore o diretório de comunidades. Comunidades ativas permitem participação completa.</p>
           </div>
         </div>
 
@@ -83,8 +83,8 @@ export function MunicipalityDirectory({ onRegisterInterest }: MunicipalityDirect
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Busque um município ou estado..."
-              aria-label="Buscar município ou estado"
+              placeholder="Busque uma comunidade ou estado..."
+              aria-label="Buscar comunidade ou estado"
             />
             <span>BUSCAR</span>
           </label>
@@ -108,7 +108,7 @@ export function MunicipalityDirectory({ onRegisterInterest }: MunicipalityDirect
         <div className="municipality-grid" aria-live="polite">
           {municipalities.length === 0 ? (
             <div className="empty-state">
-              {query ? 'Nenhum município encontrado. Tente outro termo.' : 'Nenhum município cadastrado ainda.'}
+              {query ? 'Nenhuma comunidade encontrada. Tente outro termo.' : 'Nenhuma comunidade cadastrada ainda.'}
             </div>
           ) : (
             municipalities.map((municipality) => (
